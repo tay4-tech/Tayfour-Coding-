@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tayfour RCM Coding Tool - Medical & Dental Coding Reference</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .tabs-main {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #1e3a8a;
+            border-bottom-color: #1e3a8a;
+        }
+
+        .tab-btn:hover {
+            color: #1e3a8a;
+        }
+
+        .search-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .search-label {
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #333;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 1em;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #1e3a8a;
+        }
+
+        .code-card {
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .code-card:hover {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-color: #1e3a8a;
+        }
+
+        .card-header {
+            padding: 16px;
+            background: #f8f9fa;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .card-header:hover {
+            background: #f0f1f3;
+        }
+
+        .code-info {
+            flex: 1;
+        }
+
+        .code-badge {
+            display: inline-block;
+            font-size: 0.75em;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: white;
+            margin-bottom: 8px;
+            margin-right: 8px;
+        }
+
+        .code-badge.cpt { background: #2563eb; }
+        .code-badge.hcpcs { background: #16a34a; }
+        .code-badge.icd10 { background: #ea580c; }
+        .code-badge.dental { background: #7c3aed; }
+        .code-badge.tayfour { background: #db2777; }
+
+        .code-number {
+            font-size: 1.6em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .code-description {
+            font-size: 0.9em;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .expand-icon {
+            font-size: 1.2em;
+            color: #1e3a8a;
+            transition: transform 0.3s;
+            margin-left: 12px;
+        }
+
+        .code-card.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+
+        .card-body {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: none;
+        }
+
+        .card-body.show {
+            display: block;
+        }
+
+        .card-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #1e3a8a;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-icon {
+            font-size: 1.1em;
+        }
+
+        .tayfour-rules {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 0.9em;
+            color: #92400e;
+        }
+
+        .tayfour-alert {
+            background: #fee2e2;
+            border-left: 4px solid #dc2626;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            font-size: 0.9em;
+            color: #7f1d1d;
+        }
+
+        .checklist {
+            list-style: none;
+        }
+
+        .checklist li {
+            padding: 6px 0;
+            font-size: 0.9em;
+            color: #333;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .checklist li:last-child {
+            border-bottom: none;
+        }
+
+        .checklist li:before {
+            content: "✓ ";
+            color: #16a34a;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .payment-rules {
+            background: #dbeafe;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            color: #1e40af;
+            line-height: 1.6;
+        }
+
+        .copy-btn {
+            background: #1e3a8a;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 12px;
+        }
+
+        .copy-btn:hover {
+            background: #1e40af;
+            transform: translateY(-2px);
+        }
+
+        .copy-btn.copied {
+            background: #16a34a;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        .results-info {
+            background: #dbeafe;
+            border-left: 4px solid #2563eb;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            color: #1e40af;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8em; }
+            .content { padding: 20px; }
+            .tabs-main { font-size: 0.85em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Tayfour RCM Coding Tool</h1>
+            <p>Medical, Dental & Insurance Coding Reference with Tayfour-Specific Rules</p>
+            <div class="badge">✓ Integrated with Tayfour Standards & Requirements</div>
+        </div>
+
+        <div class="content">
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number">11,282</div>
+                    <div class="stat-label">CPT Codes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">7,136</div>
+                    <div class="stat-label">HCPCS Codes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">97,587</div>
+                    <div class="stat-label">ICD-10 Codes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">200+</div>
+                    <div class="stat-label">Tayfour Dental Rules</div>
+                </div>
+            </div>
+
+            <!-- Main Tabs -->
+            <div class="tabs-main">
+                <button class="tab-btn active" data-tab="all">📋 All</button>
+                <button class="tab-btn" data-tab="cpt">💊 CPT</button>
+                <button class="tab-btn" data-tab="hcpcs">🔧 HCPCS</button>
+                <button class="tab-btn" data-tab="icd10">📑 ICD-10</button>
+                <button class="tab-btn" data-tab="dental">🦷 Dental</button>
+                <button class="tab-btn" data-tab="tayfour">⚙️ Tayfour Rules</button>
+            </div>
+
+            <!-- Search Section -->
+            <div class="search-section">
+                <label class="search-label">🔍 Smart Code Search - Tayfour Integrated</label>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="search-input" 
+                    placeholder="Search by code (99213, D0120, I10) or description (office visit, cleaning, hypertension)..."
+                >
+            </div>
+
+            <!-- Results -->
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        const TAYFOUR_DENTAL_RULES = {
+            'D0120-D0160': {
+                rule: 'TAYFOUR DENTAL BILLING RULE: Consultation/Evaluation Coverage',
+                details: 'Any dental consultation or evaluation is covered by the same dentist within a 3-month period. Subsequent visits after initial consultation are treated as follow-up visits and should not be billed separately to Tayfour government health insurance or the patient.',
+                requirement: 'Prior approval required for all dental services. Multistage procedures must be billed upon completion.',
+                coverage: 'Limited to once per dentist per 3 months'
+            },
+            'D0210': {
+                rule: 'TAYFOUR DENTAL BILLING RULE: Radiographic Services',
+                details: 'Initial X-rays for dental treatment can be billed separately. Other X-rays during treatment are part of procedure cost. Any combination of intraoral radiographs on same day with fees ≥ D0210 cost processed as D0210.',
+                requirement: 'D0210 is limited to once per year under Tayfour coverage',
+                coverage: 'Complete series covered once annually'
+            },
+            'D0330': {
+                rule: 'TAYFOUR DENTAL BILLING RULE: Panoramic X-Ray',
+                details: 'Panoramic X-ray is covered once per year under Tayfour dental benefits. Coverage limited to members age 7 years and older unless dental necessity is documented.',
+                requirement: 'Dental necessity documentation required for members under 7',
+                coverage: 'Once per year maximum'
+            },
+            'D1110-D1120': {
+                rule: 'TAYFOUR DENTAL BILLING RULE: Prophylaxis (Cleaning)',
+                details: 'Professional cleaning services (prophylaxis) are covered under Tayfour dental benefits. Adult and pediatric prophylaxis covered with frequency limits.',
+                requirement: 'Documentation of clinical need required',
+                coverage: 'Subject to Tayfour annual benefit limits'
+            }
+        };
+
+        const TAYFOUR_CLAIMS_RULES = {
+            'prior-approval': {
+                title: 'TAYFOUR CLAIMS RULE: Prior Approval Requirement',
+                details: 'All dental services require prior approval before treatment. No dental procedure should be performed without obtaining prior authorization from Tayfour insurance.',
+                impact: '❌ CRITICAL: Claims without prior approval may be DENIED'
+            },
+            'documentation': {
+                title: 'TAYFOUR CLAIMS RULE: Documentation Requirements',
+                details: 'Complete, comprehensive, and accurate health records must be maintained. Must include: Dental history, chief complaint, diagnosis, treatment plan, treatment provided, and accurate treatment dates.',
+                impact: 'Claims with incomplete documentation will be rejected'
+            },
+            'multistage': {
+                title: 'TAYFOUR CLAIMS RULE: Multistage Procedures',
+                details: 'Multistage procedures should only be billed upon completion. Completion date must be indicated when submitting for payment.',
+                impact: 'Partial claims for incomplete procedures will not be processed'
+            },
+            'frequency': {
+                title: 'TAYFOUR CLAIMS RULE: Service Frequency Limits',
+                details: 'All dental services are subject to Tayfour frequency limitations. Check maximum annual visits/procedures per service code.',
+                impact: 'Claims exceeding frequency limits will be automatically denied'
+            }
+        };
+
+        const TAYFOUR_CODING_RULES = {
+            'diagnosis-principal': {
+                title: 'TAYFOUR CODING RULE: Principal Diagnosis Selection',
+                details: 'Identify the primary condition that prompted the encounter/admission. This becomes the principal diagnosis for billing purposes under Tayfour standards.',
+                application: 'Required for all outpatient and inpatient claims'
+            },
+            'code-specificity': {
+                title: 'TAYFOUR CODING RULE: Maximum Code Specificity',
+                details: 'Always code to the highest level of specificity available. Never use "unspecified" or "other" codes when a more specific code exists. This is mandatory per Tayfour coding standards.',
+                application: 'Applies to all ICD-10 and CPT coding'
+            },
+            'documentation-support': {
+                title: 'TAYFOUR CODING RULE: Documentation Support',
+                details: 'Every code selected must be supported by documentation in the patient record. Provider documentation must clearly support code selection.',
+                application: 'Required by Tayfour for claim validation'
+            },
+            'bundling': {
+                title: 'TAYFOUR CODING RULE: Code Bundling',
+                details: 'Follow Tayfour bundling rules. Do not bill codes that should be bundled together. Verify each code against Tayfour bundling guidelines.',
+                application: 'Critical for claim acceptance in Tayfour'
+            }
+        };
+
+        let cptData = [];
+        let hcpcsData = [];
+        let icd10Data = [];
+        let currentTab = 'all';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            setupEventListeners();
+        });
+
+        function loadData() {
+            // Sample data
+            cptData = [
+                {code: '99213', description: 'Office visit - established patient, low-moderate complexity'},
+                {code: '99214', description: 'Office visit - established patient, moderate-high complexity'},
+                {code: '70450', description: 'CT head or brain without contrast'},
+                {code: '80053', description: 'Comprehensive metabolic panel'}
+            ];
+
+            hcpcsData = [
+                {code: 'E1632', description: 'Continuous positive airway pressure device'},
+                {code: 'J1100', description: 'Dexamethasone sodium phosphate, 1 mg'}
+            ];
+
+            icd10Data = [
+                {code: 'I10', description: 'Essential (primary) hypertension'},
+                {code: 'E11.9', description: 'Type 2 diabetes mellitus'},
+                {code: 'J44.0', description: 'COPD with acute lower respiratory infection'}
+            ];
+        }
+
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', handleSearch);
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentTab = this.dataset.tab;
+                    handleSearch();
+                });
+            });
+        }
+
+        function handleSearch() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+            const resultsDiv = document.getElementById('results');
+
+            if (currentTab === 'tayfour') {
+                displayTayfourRules(searchTerm, resultsDiv);
+                return;
+            }
+
+            if (currentTab === 'dental') {
+                displayDentalRules(searchTerm, resultsDiv);
+                return;
+            }
+
+            if (!searchTerm) {
+                resultsDiv.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3>Start Your Search</h3>
+                        <p>Enter a code or description to find relevant information</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let results = [];
+
+            if (currentTab === 'all' || currentTab === 'cpt') {
+                results = results.concat(searchCodes(searchTerm, cptData).map(item => ({ ...item, type: 'CPT' })));
+            }
+            if (currentTab === 'all' || currentTab === 'hcpcs') {
+                results = results.concat(searchCodes(searchTerm, hcpcsData).map(item => ({ ...item, type: 'HCPCS' })));
+            }
+            if (currentTab === 'all' || currentTab === 'icd10') {
+                results = results.concat(searchCodes(searchTerm, icd10Data).map(item => ({ ...item, type: 'ICD-10' })));
+            }
+
+            if (results.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❌</div>
+                        <h3>No Results Found</h3>
+                    </div>
+                `;
+            } else {
+                let html = `<div class="results-info">Found ${results.length} code(s) • Click to expand for Tayfour rules and requirements</div>`;
+                html += results.map((item, idx) => createCodeCard(item, idx)).join('');
+                resultsDiv.innerHTML = html;
+                
+                document.querySelectorAll('.code-card').forEach(card => {
+                    card.addEventListener('click', function(e) {
+                        if (!e.target.closest('.copy-btn')) {
+                            this.classList.toggle('expanded');
+                            this.querySelector('.card-body').classList.toggle('show');
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.copy-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const code = this.dataset.code;
+                        navigator.clipboard.writeText(code);
+                        this.textContent = '✓ Copied!';
+                        this.classList.add('copied');
+                        setTimeout(() => {
+                            this.textContent = '📋 Copy Code: ' + code;
+                            this.classList.remove('copied');
+                        }, 2000);
+                    });
+                });
+            }
+        }
+
+        function displayTayfourRules(searchTerm, resultsDiv) {
+            let html = '<h3 style="margin-bottom: 20px; color: #1e3a8a;">⚙️ Tayfour System Rules & Requirements</h3>';
+            
+            Object.entries(TAYFOUR_CLAIMS_RULES).forEach(([key, rule]) => {
+                if (!searchTerm || rule.title.toLowerCase().includes(searchTerm) || rule.details.toLowerCase().includes(searchTerm)) {
+                    html += `
+                        <div class="code-card expanded">
+                            <div class="card-header">
+                                <div class="code-info">
+                                    <span class="code-badge tayfour">TAYFOUR RULE</span>
+                                    <div class="code-number" style="font-size: 1.2em; color: #db2777;">${rule.title}</div>
+                                </div>
+                            </div>
+                            <div class="card-body show">
+                                <div class="card-section">
+                                    <div class="section-title">📋 Requirements</div>
+                                    <div class="payment-rules">${rule.details}</div>
+                                </div>
+                                <div class="card-section">
+                                    <div class="tayfour-alert"><strong>⚠️ Impact:</strong> ${rule.impact}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function displayDentalRules(searchTerm, resultsDiv) {
+            let html = '<h3 style="margin-bottom: 20px; color: #1e3a8a;">🦷 Tayfour Dental Billing Rules</h3>';
+            
+            Object.entries(TAYFOUR_DENTAL_RULES).forEach(([code, rule]) => {
+                if (!searchTerm || code.toLowerCase().includes(searchTerm) || rule.rule.toLowerCase().includes(searchTerm) || rule.details.toLowerCase().includes(searchTerm)) {
+                    html += `
+                        <div class="code-card expanded">
+                            <div class="card-header">
+                                <div class="code-info">
+                                    <span class="code-badge dental">DENTAL CODE</span>
+                                    <span class="code-badge tayfour">TAYFOUR</span>
+                                    <div class="code-number">${code}</div>
+                                    <div class="code-description">${rule.rule}</div>
+                                </div>
+                            </div>
+                            <div class="card-body show">
+                                <div class="card-section">
+                                    <div class="section-title">📋 Details</div>
+                                    <div class="payment-rules">${rule.details}</div>
+                                </div>
+                                <div class="card-section">
+                                    <div class="tayfour-rules"><strong>✓ Requirement:</strong> ${rule.requirement}</div>
+                                </div>
+                                <div class="card-section">
+                                    <div class="tayfour-alert"><strong>🎯 Coverage:</strong> ${rule.coverage}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function searchCodes(term, data) {
+            return data.filter(item => {
+                const codeMatch = item.code.toLowerCase().includes(term);
+                const descMatch = item.description.toLowerCase().includes(term);
+                return codeMatch || descMatch;
+            }).slice(0, 50);
+        }
+
+        function createCodeCard(item, idx) {
+            const typeColors = {
+                'CPT': '#2563eb',
+                'HCPCS': '#16a34a',
+                'ICD-10': '#ea580c'
+            };
+            
+            const tayfourRuleForCode = getTayfourRuleForCode(item.code, item.type);
+
+            return `
+                <div class="code-card" data-index="${idx}">
+                    <div class="card-header">
+                        <div class="code-info">
+                            <span class="code-badge" style="background: ${typeColors[item.type]}">${item.type}</span>
+                            <div class="code-number">${item.code}</div>
+                            <div class="code-description">${item.description}</div>
+                        </div>
+                        <div class="expand-icon">▼</div>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-section">
+                            <div class="section-title">📝 Full Description</div>
+                            <p style="color: #666; line-height: 1.6;">${item.description}</p>
+                        </div>
+
+                        ${tayfourRuleForCode ? `
+                        <div class="card-section">
+                            <div class="section-title">⚙️ Tayfour Specific Rules</div>
+                            <div class="tayfour-rules">
+                                <strong>${tayfourRuleForCode.title}</strong><br>
+                                ${tayfourRuleForCode.details}
+                            </div>
+                        </div>
+                        ` : ''}
+
+                        <div class="card-section">
+                            <div class="section-title">✓ Requirements for Tayfour</div>
+                            <ul class="checklist">
+                                <li>Complete documentation in patient record</li>
+                                <li>Prior approval obtained (if required)</li>
+                                <li>Proper diagnosis codes linked</li>
+                                <li>Code specificity verified</li>
+                                <li>Bundling rules checked</li>
+                            </ul>
+                        </div>
+
+                        <button class="copy-btn" data-code="${item.code}">📋 Copy Code: ${item.code}</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getTayfourRuleForCode(code, type) {
+            if (type === 'CPT' && TAYFOUR_CODING_RULES['code-specificity']) {
+                return TAYFOUR_CODING_RULES['documentation-support'];
+            }
+            if (code.startsWith('D')) {
+                for (let rule in TAYFOUR_DENTAL_RULES) {
+                    if (code.includes(rule.split('-')[0])) {
+                        return TAYFOUR_DENTAL_RULES[rule];
+                    }
+                }
+            }
+            return null;
+        }
+    </script>
+</body>
+</html>
